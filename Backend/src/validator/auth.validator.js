@@ -33,3 +33,15 @@ export const validateLoginUser = [
   body("password").notEmpty().withMessage("Password is required"),
   validateRequest,
 ];
+
+export const validateForgotPassword = [
+  body("email").isEmail().withMessage("Please enter a valid email address"),
+  body("fullname")
+    .trim()
+    .notEmpty()
+    .withMessage("Registered full name is required"),
+  body("newPassword")
+    .isLength({ min: 6 })
+    .withMessage("New password must be at least 6 characters long"),
+  validateRequest,
+];

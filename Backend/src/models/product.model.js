@@ -16,6 +16,10 @@ const productSchema = new mongoose.Schema(
       ref: "user",
       required: true,
     },
+    category: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "category",
+    },
     price: {
       type: priceSchema,
       required: true,
