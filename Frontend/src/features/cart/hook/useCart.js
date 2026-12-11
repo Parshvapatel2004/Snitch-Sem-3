@@ -2,34 +2,67 @@ import {
   addItem,
   getCart,
   incrementCartItemApi,
+  decrementCartItemApi,
+  removeCartItemApi,
   createCartOrder,
   verifyCartOrder,
 } from "../service/cart.api";
 import { useDispatch } from "react-redux";
-import { setCart, incrementCartItem } from "../state/cart.slice";
+import { setCart, clearCart } from "../state/cart.slice";
 
 export const useCart = () => {
   const dispatch = useDispatch();
 
   async function handleAddItem({ productId, variantId }) {
     const data = await addItem({ productId, variantId });
-
     return data;
   }
 
   async function handleGetCart() {
     const data = await getCart();
-    console.log(data);
     dispatch(setCart(data.cart));
+    return data.cart;
   }
 
   async function handleIncrementCartItem({ productId, variantId }) {
-    await incrementCartItemApi({ productId, variantId });
-    dispatch(incrementCartItem({ productId, variantId }));
+    const data = await incrementCartItemApi({ productId, variantId });
+    if (data.cart) {
+      dispatch(setCart(data.cart));
+    }
+    return data.cart;
   }
-  async function handleCreateCartOrder() {
-    const data = await createCartOrder();
-    return data.order;
+
+  async function handleDecrementCartItem({ productId, variantId }) {
+    const data = await decrementCartItemApi({ productId, variantId });
+    if (data.cart) {
+      dispatch(setCart(data.cart));
+    }
+    return data.cart;
+  }
+
+  async function handleRemoveCartItem({ productId, variantId }) {
+    const data = await removeCartItemApi({ productId, variantId });
+    if (data.cart) {
+      dispatch(setCart(data.cart));
+    }
+    return data.cart;
+  }
+
+  function handleClearCart() {
+    dispatch(clearCart());
+  }
+
+  async function handleCreateCartOrder({
+    shippingAddress,
+    offerCode,
+    paymentMethod,
+  }) {
+    const data = await createCartOrder({
+      shippingAddress,
+      offerCode,
+      paymentMethod,
+    });
+    return data;
   }
 
   async function handleVerifyCartOrder({
@@ -42,13 +75,16 @@ export const useCart = () => {
       razorpay_payment_id,
       razorpay_signature,
     });
-    return data.success;
+    return data;
   }
 
   return {
     handleAddItem,
     handleGetCart,
     handleIncrementCartItem,
+    handleDecrementCartItem,
+    handleRemoveCartItem,
+    handleClearCart,
     handleCreateCartOrder,
     handleVerifyCartOrder,
   };

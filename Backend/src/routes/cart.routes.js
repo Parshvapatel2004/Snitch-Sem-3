@@ -8,8 +8,10 @@ import {
   addToCart,
   getCart,
   incrementCartItemQuantity,
+  decrementCartItemQuantity,
+  removeCartItem,
   createOrderController,
-  verifyOrderController
+  verifyOrderController,
 } from "../controllers/cart.controller.js";
 
 const router = express.Router();
@@ -28,6 +30,20 @@ router.patch(
   authenticateUser,
   validateIncrementCartItemQuantity,
   incrementCartItemQuantity,
+);
+
+router.patch(
+  "/quantity/decrement/:productId/:variantId",
+  authenticateUser,
+  validateIncrementCartItemQuantity,
+  decrementCartItemQuantity,
+);
+
+router.delete(
+  "/remove/:productId/:variantId",
+  authenticateUser,
+  validateIncrementCartItemQuantity,
+  removeCartItem,
 );
 
 router.post("/payment/create/order", authenticateUser, createOrderController);

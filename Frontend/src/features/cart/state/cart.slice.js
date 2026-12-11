@@ -3,15 +3,15 @@ import { createSlice } from "@reduxjs/toolkit";
 const cartSlice = createSlice({
   name: "cart",
   initialState: {
-    totalPrice: null,
-    currency: null,
+    totalPrice: 0,
+    currency: "INR",
     items: [],
   },
   reducers: {
     setCart: (state, action) => {
-      state.items = action.payload.items;
-      state.totalPrice = action.payload.totalPrice;
-      state.currency = action.payload.currency;
+      state.items = action.payload?.items || [];
+      state.totalPrice = action.payload?.totalPrice || 0;
+      state.currency = action.payload?.currency || "INR";
     },
     addItem: (state, action) => {
       state.items.push(action.payload);
@@ -22,13 +22,18 @@ const cartSlice = createSlice({
       state.items = state.items.map((item) => {
         if (item.product._id === productId && item.variant === variantId) {
           return { ...item, quantity: item.quantity + 1 };
-        } else {
-          return item;
         }
+        return item;
       });
+    },
+    clearCart: (state) => {
+      state.items = [];
+      state.totalPrice = 0;
+      state.currency = "INR";
     },
   },
 });
 
-export const { setCart, addItem, incrementCartItem } = cartSlice.actions;
+export const { setCart, addItem, incrementCartItem, clearCart } =
+  cartSlice.actions;
 export default cartSlice.reducer;

@@ -2,12 +2,17 @@ import { Router } from "express";
 import {
   validateLoginUser,
   validateRegisterUser,
+  validateForgotPassword,
 } from "../validator/auth.validator.js";
 import {
   register,
   login,
+  adminLogin,
+  logout,
+  forgotPassword,
   googleCallback,
   getMe,
+  updateProfile,
 } from "../controllers/auth.controller.js";
 import passport from "passport";
 import { config } from "../config/config.js";
@@ -16,6 +21,9 @@ const router = Router();
 
 router.post("/register", validateRegisterUser, register);
 router.post("/login", validateLoginUser, login);
+router.post("/admin/login", validateLoginUser, adminLogin);
+router.post("/forgot-password", validateForgotPassword, forgotPassword);
+router.post("/logout", logout);
 router.get(
   "/google",
   passport.authenticate("google", { scope: ["profile", "email"] }),
@@ -33,4 +41,5 @@ router.get(
 );
 
 router.get("/me", authenticateUser, getMe);
+router.put("/profile", authenticateUser, updateProfile);
 export default router;

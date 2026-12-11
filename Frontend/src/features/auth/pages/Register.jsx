@@ -1,12 +1,14 @@
 import React, { useState } from "react";
 import { useAuth } from "../hook/useAuth";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import ContinueWithGoogle from "../components/ContinueWithGoogle";
+import Footer from "../../Shared/Components/Footer";
 
 const Register = () => {
   const { handleRegister } = useAuth();
   const navigate = useNavigate();
   const [registerError, setRegisterError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     fullName: "",
     contactNumber: "",
@@ -87,6 +89,7 @@ const Register = () => {
       }
     } catch (error) {
       const message =
+        error.response?.data?.errors?.[0]?.msg ||
         error.response?.data?.message ||
         "Registration failed. Please try again.";
 
@@ -109,20 +112,19 @@ const Register = () => {
 
   return (
     <>
-      {/* Google Fonts */}
       <link
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap"
         rel="stylesheet"
       />
 
       <div
-        className="min-h-screen flex flex-col lg:flex-row selection:bg-[#C9A96E]/30"
+        className="min-h-screen flex flex-col selection:bg-[#C9A96E]/30"
         style={{
           backgroundColor: "#fbf9f6",
           fontFamily: "'Inter', sans-serif",
         }}
       >
-        {/* ── LEFT: Editorial Image Panel ── */}
+        <div className="flex-1 flex flex-col lg:flex-row">
         <div
           className="hidden lg:flex lg:w-1/2 relative overflow-hidden"
           style={{ backgroundColor: "#f5f3f0" }}
@@ -142,60 +144,57 @@ const Register = () => {
           />
           <div className="absolute inset-0 p-14 flex flex-col justify-between z-10">
             <span
-              className="text-sm font-medium tracking-[0.35em] uppercase"
+              className="text-2xl sm:text-3xl font-medium tracking-[0.35em] uppercase"
               style={{
                 fontFamily: "'Cormorant Garamond', serif",
-                color: "#C9A96E",
+                color: "#1b1c1a",
               }}
             >
-              Snitch.
+              SNITCH.
             </span>
             <div>
               <p
                 className="text-5xl xl:text-6xl font-light leading-[1.08] text-white mb-5"
                 style={{ fontFamily: "'Cormorant Garamond', serif" }}
               >
-                Define your
+                Everyday
                 <br />
-                <em>aesthetic.</em>
+                <em>style.</em>
               </p>
               <p
                 className="text-sm font-light leading-relaxed max-w-xs"
                 style={{ color: "rgba(255,255,255,0.65)" }}
               >
-                Join the exclusive movement of creators and brands redefining
-                the modern fashion landscape.
+                Create your account to shop new arrivals or manage your own
+                storefront.
               </p>
             </div>
           </div>
         </div>
 
-        {/* ── RIGHT: Form Panel ── */}
         <div
-          className="w-full lg:w-1/2 flex items-center justify-center min-h-screen px-8 sm:px-14 lg:px-20 py-16 overflow-y-auto"
+          className="w-full lg:w-1/2 flex items-center justify-center flex-1 px-8 sm:px-14 lg:px-20 py-16 overflow-y-auto"
           style={{ backgroundColor: "#fbf9f6" }}
         >
           <div className="w-full max-w-sm">
-            {/* Mobile brand mark */}
             <div className="lg:hidden mb-14">
               <span
-                className="text-sm tracking-[0.35em] uppercase"
+                className="text-2xl tracking-[0.35em] uppercase"
                 style={{
                   fontFamily: "'Cormorant Garamond', serif",
-                  color: "#C9A96E",
+                  color: "#1b1c1a",
                 }}
               >
-                Snitch.
+                SNITCH.
               </span>
             </div>
 
-            {/* Header */}
             <div className="mb-12">
               <p
                 className="text-[10px] uppercase tracking-[0.22em] mb-4 font-medium"
                 style={{ color: "#C9A96E" }}
               >
-                Welcome to Snitch
+                Welcome to SNITCH
               </p>
               <h1
                 className="text-[2.6rem] xl:text-5xl font-light leading-[1.1]"
@@ -204,13 +203,11 @@ const Register = () => {
                   color: "#1b1c1a",
                 }}
               >
-                Elevate Your Style
+                Create Account
               </h1>
             </div>
 
-            {/* Form */}
             <form onSubmit={handleSubmit} className="flex flex-col gap-9">
-              {/* Full Name */}
               <div className="flex flex-col gap-2">
                 <label
                   htmlFor="reg-fullName"
@@ -234,7 +231,6 @@ const Register = () => {
                 />
               </div>
 
-              {/* Contact Number */}
               <div className="flex flex-col gap-2">
                 <label
                   htmlFor="reg-contact"
@@ -250,7 +246,7 @@ const Register = () => {
                   value={formData.contactNumber}
                   onChange={handleChange}
                   required
-                  placeholder="+91 98765 43210"
+                  placeholder="9876543210"
                   className="w-full bg-transparent outline-none py-3 text-sm transition-colors duration-300"
                   style={inputStyle}
                   onFocus={handleFocus}
@@ -258,7 +254,6 @@ const Register = () => {
                 />
               </div>
 
-              {/* Email */}
               <div className="flex flex-col gap-2">
                 <label
                   htmlFor="reg-email"
@@ -282,7 +277,6 @@ const Register = () => {
                 />
               </div>
 
-              {/* Password */}
               <div className="flex flex-col gap-2">
                 <label
                   htmlFor="reg-password"
@@ -291,22 +285,61 @@ const Register = () => {
                 >
                   Password
                 </label>
-                <input
-                  id="reg-password"
-                  type="password"
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  required
-                  placeholder="••••••••"
-                  className="w-full bg-transparent outline-none py-3 text-sm transition-colors duration-300"
-                  style={inputStyle}
-                  onFocus={handleFocus}
-                  onBlur={handleBlur}
-                />
+                <div className="relative">
+                  <input
+                    id="reg-password"
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    required
+                    placeholder="Enter password"
+                    className="w-full bg-transparent outline-none py-3 pr-10 text-sm transition-colors duration-300"
+                    style={inputStyle}
+                    onFocus={handleFocus}
+                    onBlur={handleBlur}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute right-0 top-1/2 -translate-y-1/2 p-1.5 text-[#7A6E63] hover:text-[#1b1c1a] transition-colors cursor-pointer"
+                  >
+                    {showPassword ? (
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                        <line x1="1" y1="1" x2="23" y2="23" />
+                      </svg>
+                    ) : (
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    )}
+                  </button>
+                </div>
               </div>
 
-              {/* Register as Seller — minimal checkbox */}
               <label
                 htmlFor="reg-isSeller"
                 className="flex items-center gap-4 cursor-pointer group"
@@ -320,7 +353,6 @@ const Register = () => {
                     onChange={handleChange}
                     className="peer sr-only"
                   />
-                  {/* Custom checkbox */}
                   <div
                     className="w-4 h-4 border transition-all duration-200 flex items-center justify-center peer-checked:border-[#C9A96E]"
                     style={{
@@ -359,7 +391,6 @@ const Register = () => {
                   {registerError}
                 </div>
               )}
-              {/* Sign Up Button */}
               <button
                 type="submit"
                 className="w-full py-4 text-[11px] uppercase tracking-[0.25em] font-medium transition-all duration-300 mt-2"
@@ -380,7 +411,6 @@ const Register = () => {
                 Sign Up
               </button>
 
-              {/* Divider */}
               <div className="flex items-center gap-4">
                 <div
                   className="flex-1 h-px"
@@ -398,32 +428,30 @@ const Register = () => {
                 />
               </div>
 
-              {/* Google SSO */}
               <ContinueWithGoogle />
 
-              {/* Footer Link */}
               <p
                 className="text-center text-[11px]"
                 style={{ color: "#B5ADA3" }}
               >
                 Already have an account?{" "}
-                <a
-                  href="/login"
+                <Link
+                  to="/login"
                   className="transition-colors duration-200"
                   style={{
                     color: "#7A6E63",
                     textDecoration: "underline",
                     textUnderlineOffset: "3px",
                   }}
-                  onMouseEnter={(e) => (e.target.style.color = "#C9A96E")}
-                  onMouseLeave={(e) => (e.target.style.color = "#7A6E63")}
                 >
                   Sign in
-                </a>
+                </Link>
               </p>
             </form>
           </div>
         </div>
+        </div>
+        <Footer />
       </div>
     </>
   );
